@@ -1,0 +1,420 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, .92fr);
+  background: #f5f8fc;
+  color: #172b45;
+}
+
+.intro {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(32px, 6vw, 82px);
+  background:
+    radial-gradient(circle at 85% 13%, rgb(91 192 235 / 22%), transparent 25%),
+    linear-gradient(145deg, #102653, #174c8f 74%, #1769e0);
+  color: #fff;
+}
+
+.intro::after {
+  position: absolute;
+  right: -170px;
+  bottom: -240px;
+  width: 520px;
+  height: 520px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 50%;
+  box-shadow: 0 0 0 45px rgb(255 255 255 / 3%), 0 0 0 90px rgb(255 255 255 / 3%);
+  content: "";
+  pointer-events: none;
+}
+
+.brand,
+.mobileBrand {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brandMark {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 32%);
+  border-radius: 15px;
+  background: linear-gradient(135deg, #328ff0, #5bc0eb);
+  color: #fff;
+  box-shadow: 0 10px 24px rgb(4 21 50 / 20%);
+}
+
+.brand small {
+  display: block;
+  margin-top: 3px;
+  color: #c9e2ff;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.introCopy {
+  position: relative;
+  z-index: 1;
+  max-width: 550px;
+  margin: 70px 0;
+}
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border: 1px solid rgb(255 255 255 / 26%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 9%);
+  color: #d7edff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.introCopy h1 {
+  max-width: 540px;
+  margin: 23px 0 15px;
+  color: #fff;
+  font-size: clamp(30px, 3.7vw, 55px);
+  font-weight: 690;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+.introCopy > p {
+  max-width: 435px;
+  margin: 0;
+  color: #d8e6f7;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.featureList {
+  display: grid;
+  gap: 13px;
+  margin-top: 30px;
+}
+
+.featureList span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f1f7ff;
+  font-size: 13px;
+  font-weight: 570;
+}
+
+.featureList svg {
+  color: #89d3ff;
+}
+
+.introFoot,
+.loginFoot {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #bfd4ef;
+  font-size: 12px;
+}
+
+.loginArea {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px clamp(24px, 5vw, 76px);
+}
+
+.loginCard {
+  width: min(100%, 430px);
+  padding: clamp(25px, 4vw, 39px);
+  border: 1px solid #e4eaf2;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 22px 65px rgb(18 48 88 / 9%), 0 3px 12px rgb(18 48 88 / 4%);
+}
+
+.mobileBrand {
+  display: none;
+}
+
+.mobileBrand .brandMark {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 13px;
+  background: #1769e0;
+}
+
+.cardHeading {
+  margin-bottom: 24px;
+}
+
+.cardEyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adminBadge {
+  display: inline-flex;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: #eaf3ff;
+  color: #1769e0;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.registerLink {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid #dce8f8;
+  border-radius: 9px;
+  background: #f5f9ff;
+  color: #1769e0;
+  font-size: 11px;
+  font-weight: 680;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.registerLink:hover {
+  border-color: #b7d2f6;
+  background: #eaf3ff;
+}
+
+.registerLink:focus-visible {
+  outline: 2px solid #1769e0;
+  outline-offset: 3px;
+}
+
+.cardHeading h2 {
+  margin: 14px 0 6px;
+  color: #172b45;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.04em;
+}
+
+.cardHeading p {
+  margin: 0;
+  color: #68778a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.demoNotice {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 22px;
+  padding: 12px 14px;
+  border: 1px solid #f3d9a2;
+  border-radius: 13px;
+  background: #fff9ea;
+  color: #70511a;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.demoNotice strong {
+  font-size: 12px;
+}
+
+.fields {
+  display: grid;
+  gap: 17px;
+}
+
+.fields input {
+  min-height: 48px;
+  border-radius: 12px;
+  background: #fbfcfe;
+  cursor: not-allowed;
+}
+
+.previewButton {
+  width: 100%;
+  margin-top: 23px;
+}
+
+.loginCard .previewButton {
+  border-color: #1769e0;
+  background: #1769e0;
+  color: #fff;
+  box-shadow: 0 8px 18px rgb(23 105 224 / 20%);
+}
+
+.loginCard .previewButton:hover:not(:disabled) {
+  background: #1056bd;
+}
+
+.backLink {
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+  color: #536780;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: #1769e0;
+}
+
+.backLink:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid #1769e0;
+  outline-offset: 3px;
+}
+
+.loginFoot {
+  margin-top: 19px;
+  color: #73839a;
+  text-align: center;
+}
+
+.registerFields {
+  display: grid;
+  gap: 15px;
+}
+
+.registerFields input {
+  min-height: 46px;
+  border-radius: 12px;
+  background: #fbfcfe;
+}
+
+.registerSubmitButton {
+  width: 100%;
+  margin-top: 21px;
+}
+
+.loginCard .registerSubmitButton {
+  border-color: #1769e0;
+  background: #1769e0;
+  color: #fff;
+  box-shadow: 0 8px 18px rgb(23 105 224 / 20%);
+}
+
+.loginCard .registerSubmitButton:hover:not(:disabled) {
+  background: #1056bd;
+}
+
+.registerNotice {
+  margin: 0 0 17px;
+  padding: 11px 13px;
+  border: 1px solid #f3d9a2;
+  border-radius: 12px;
+  background: #fff9ea;
+  color: #70511a;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.registerNotice strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.successNotice {
+  margin: 14px 0 0;
+  padding: 11px 13px;
+  border: 1px solid #b9e5cd;
+  border-radius: 12px;
+  background: #effaf3;
+  color: #236542;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.successNotice strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.successNotice a {
+  color: #145ac0;
+  font-weight: 700;
+}
+
+.registerError {
+  margin: 12px 0 0;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 850px) {
+  .page {
+    grid-template-columns: minmax(0, .85fr) minmax(380px, 1fr);
+  }
+
+  .intro {
+    padding: 42px 32px;
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    min-height: 100dvh;
+    grid-template-columns: 1fr;
+  }
+
+  .intro {
+    display: none;
+  }
+
+  .loginArea {
+    min-height: 100dvh;
+    padding: 28px 18px;
+    background:
+      radial-gradient(circle at 100% 0%, rgb(91 192 235 / 15%), transparent 28%),
+      #f5f8fc;
+  }
+
+  .loginCard {
+    padding: 26px 22px;
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+    margin-bottom: 28px;
+    color: #172b45;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink,
+  .registerLink {
+    transition: none;
+  }
+}
