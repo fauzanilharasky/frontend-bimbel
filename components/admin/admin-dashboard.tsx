@@ -21,11 +21,19 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
-import { adminApiRequest, ApiError, type AdminUser } from "@/lib/admin-api";
+import {
+  adminApiRequest,
+  approvePendingRegistration,
+  getPendingRegistrations,
+  ApiError,
+  type AdminUser,
+  type PendingRegistration,
+} from "@/lib/admin-api";
 import styles from "./admin-dashboard.module.css";
 
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
   { label: "Dashboard", href: "#overview", icon: LayoutDashboard },
+  { label: "Persetujuan akun", href: "#approvals", icon: Check },
   { label: "Data siswa", href: "#students", icon: Users },
   { label: "Program belajar", href: "#programs", icon: BookOpen },
   { label: "Jadwal kelas", href: "#schedules", icon: CalendarDays },
@@ -66,6 +74,26 @@ export function AdminDashboard() {
   const [authStatus, setAuthStatus] = useState<"checking" | "ready" | "error">("checking");
   const [logoutError, setLogoutError] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [pendingRegistrations, setPendingRegistrations] = useState<
+    PendingRegistration[]
+  >([]);
+  const [pendingLoading, setPendingLoading] = useState(true);
+  const [pendingLoadError, setPendingLoadError] = useState("");
+  const [approvalError, setApprovalError] = useState("");
+  const [approvalNotice, setApprovalNotice] = useState("");
+  const [approvingUserId, setApprovingUserId] = useState<number | null>(null);
+  const [todayLabel, setTodayLabel] = useState("");
+
+  useEffect(() => {
+    setTodayLabel(
+      new Intl.DateTimeFormat("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(new Date()),
+    );
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -94,6 +122,31 @@ export function AdminDashboard() {
     };
   }, [router]);
 
+  useEffect(() => {
+    if (authStatus !== "ready") return;
+    let active = true;
+
+    getPendingRegistrations()
+      .then((registrations) => {
+        if (active) setPendingRegistrations(registrations);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setPendingLoadError(
+          error instanceof Error
+            ? error.message
+            : "Daftar akun pending tidak dapat dimuat.",
+        );
+      })
+      .finally(() => {
+        if (active) setPendingLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authStatus]);
+
   async function logout() {
     setIsLoggingOut(true);
     setLogoutError("");
@@ -108,13 +161,34 @@ export function AdminDashboard() {
     }
   }
 
+  async function approveRegistration(registration: PendingRegistration) {
+    setApprovingUserId(registration.id);
+    setApprovalError("");
+    setApprovalNotice("");
+    try {
+      await approvePendingRegistration(registration.id);
+      setPendingRegistrations((current) =>
+        current.filter((item) => item.id !== registration.id),
+      );
+      setApprovalNotice(
+        `Akun ${registration.email ?? registration.fullName ?? `#${registration.id}`} berhasil disetujui.`,
+      );
+    } catch (error) {
+      setApprovalError(
+        error instanceof Error ? error.message : "Akun tidak dapat disetujui.",
+      );
+    } finally {
+      setApprovingUserId(null);
+    }
+  }
+
   function closeNavigation(href: string) {
     setActiveSection(href);
     setMobileOpen(false);
   }
 
   if (authStatus === "checking") {
-    return <main className={styles.authGate} role="status">Memeriksa sesi admin...</main>;
+    return <main className={styles.authGate} role="status">Loading...</main>;
   }
 
   if (authStatus === "error" || !user) {
@@ -153,7 +227,7 @@ export function AdminDashboard() {
         <div className={styles.sidebarTop}>
           <Link href="/" className={styles.brand}>
             <span className={styles.brandMark}><BookOpen size={21} aria-hidden="true" /></span>
-            <span>Bimbel Mandiri<small>ADMIN</small></span>
+            <span>Bimbel Mandiri<small>{user.fullName}</small></span>
           </Link>
           <Button
             type="button"
@@ -181,6 +255,9 @@ export function AdminDashboard() {
               >
                 <Icon size={18} aria-hidden="true" />
                 <span>{item.label}</span>
+                {item.label === "Persetujuan akun" && pendingRegistrations.length > 0 ? (
+                  <span className={styles.navCount}>{pendingRegistrations.length}</span>
+                ) : null}
                 {item.label === "Pesan masuk" ? <span className={styles.navCount}>5</span> : null}
               </a>
             );
@@ -189,9 +266,14 @@ export function AdminDashboard() {
 
         <div className={styles.sidebarBottom}>
           <div className={styles.profile}>
-            <span className={styles.profileAvatar}>{initials}</span>
-            <span className={styles.profileText}><strong>{user.fullName}</strong><small>Administrator</small></span>
-            <ArrowUpRight size={15} aria-hidden="true" />
+            <Link href="/admin/profile" className={styles.profileLink}>
+              <span className={styles.profileAvatar}>{initials}</span>
+              <span className={styles.profileText}>
+                <strong>{user.fullName}</strong>
+                <small>{user.roleName}</small>
+              </span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
           </div>
           <button type="button" className={styles.logoutLink} onClick={logout} disabled={isLoggingOut}>
             <LogOut size={17} aria-hidden="true" /> {isLoggingOut ? "Keluar..." : "Keluar"}
@@ -214,7 +296,6 @@ export function AdminDashboard() {
           </Button>
           <div className={styles.breadcrumb}><span>Ruang pengelola</span><span>/</span><strong>Dashboard</strong></div>
           <div className={styles.topbarActions}>
-            <span className={styles.demoBadge}><span /> DATA CONTOH</span>
             <Link href="/" className={styles.publicSiteLink}>Lihat website <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </header>
@@ -222,7 +303,7 @@ export function AdminDashboard() {
         <div className={styles.content}>
           <section className={styles.welcome} id="overview">
             <div>
-              <p className={styles.eyebrow}>KAMIS, 3 DESEMBER 2026</p>
+              <p className={styles.eyebrow}>{todayLabel}</p>
               <h1>Selamat datang, {user.fullName} <span aria-hidden="true">👋</span></h1>
               <p>Berikut ringkasan aktivitas Bimbel Mandiri hari ini.</p>
             </div>
@@ -256,6 +337,64 @@ export function AdminDashboard() {
                 </article>
               );
             })}
+          </section>
+
+          <section className={styles.panel} id="approvals">
+            <div className={styles.panelHeading}>
+              <div>
+                <h2>Persetujuan akun</h2>
+                <p>Akun admin dan guru baru menunggu pemeriksaan</p>
+              </div>
+              <span className={styles.messageCount}>
+                {pendingRegistrations.length} pending
+              </span>
+            </div>
+            {approvalNotice ? (
+              <p className={styles.approvalNotice} role="status">{approvalNotice}</p>
+            ) : null}
+            {approvalError || pendingLoadError ? (
+              <p className={styles.dashboardError} role="alert">
+                {approvalError || pendingLoadError}
+              </p>
+            ) : null}
+            {pendingLoading ? (
+              <p className={styles.approvalEmpty} role="status">Memuat pendaftaran...</p>
+            ) : pendingRegistrations.length === 0 ? (
+              <p className={styles.approvalEmpty}>Tidak ada akun yang menunggu persetujuan.</p>
+            ) : (
+              <div className={styles.approvalList}>
+                {pendingRegistrations.map((registration) => (
+                  <article className={styles.approvalRow} key={registration.id}>
+                    <span className={styles.studentAvatar}>
+                      {(registration.fullName ?? registration.email ?? "?")
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((part) => part[0] ?? "")
+                        .join("")
+                        .toUpperCase()}
+                    </span>
+                    <span className={styles.approvalInfo}>
+                      <strong>{registration.fullName || "Nama belum tersedia"}</strong>
+                      <small>
+                        {registration.email || "Email tidak tersedia"} ·{" "}
+                        {registration.phone || "Nomor telepon tidak tersedia"} ·{" "}
+                        {registration.role.roleName}
+                      </small>
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="primary"
+                      disabled={approvingUserId !== null}
+                      loading={approvingUserId === registration.id}
+                      onClick={() => approveRegistration(registration)}
+                    >
+                      Setujui
+                    </Button>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
 
           <div className={styles.primaryGrid}>
@@ -333,7 +472,7 @@ export function AdminDashboard() {
 
           <footer className={styles.pageFooter} id="settings">
             <span>© Bimbel Mandiri Miss Yuni</span>
-            <span>Dashboard admin · data contoh</span>
+            <span>Dashboard Pengelola</span>
           </footer>
         </div>
       </main>

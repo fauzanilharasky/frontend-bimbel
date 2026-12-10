@@ -304,10 +304,51 @@
   gap: 15px;
 }
 
+.registerFieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .registerFields input {
   min-height: 46px;
   border-radius: 12px;
   background: #fbfcfe;
+}
+
+.roleField {
+  display: grid;
+}
+
+.roleField label {
+  margin-bottom: 8px;
+  color: #172b45;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.roleField select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid #d5deea;
+  border-radius: 12px;
+  background: #fbfcfe;
+  color: #172b45;
+  font: inherit;
+  font-size: 13px;
+}
+
+.roleField select:focus-visible {
+  border-color: #1769e0;
+  outline: 2px solid rgb(23 105 224 / 18%);
+  outline-offset: 2px;
+}
+
+.roleField select:disabled {
+  cursor: wait;
+  opacity: .65;
 }
 
 .registerSubmitButton {
@@ -326,43 +367,146 @@
   background: #1056bd;
 }
 
-.registerNotice {
-  margin: 0 0 17px;
-  padding: 11px 13px;
-  border: 1px solid #f3d9a2;
-  border-radius: 12px;
-  background: #fff9ea;
-  color: #70511a;
-  font-size: 11px;
-  line-height: 1.55;
+.registerLoading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 13px 14px;
+  border: 1px solid #dce8f8;
+  border-radius: 13px;
+  background: linear-gradient(115deg, #f8fbff, #eef5ff);
+  color: #294766;
 }
 
-.registerNotice strong {
-  display: block;
-  margin-bottom: 3px;
+.registerLoading > span:nth-child(2) {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+
+.registerLoading strong {
   font-size: 12px;
-}
-
-.successNotice {
-  margin: 14px 0 0;
-  padding: 11px 13px;
-  border: 1px solid #b9e5cd;
-  border-radius: 12px;
-  background: #effaf3;
-  color: #236542;
-  font-size: 11px;
-  line-height: 1.55;
-}
-
-.successNotice strong {
-  display: block;
-  margin-bottom: 3px;
-  font-size: 12px;
-}
-
-.successNotice a {
-  color: #145ac0;
   font-weight: 700;
+}
+
+.registerLoading small {
+  color: #71839b;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.loadingSpinner {
+  width: 21px;
+  height: 21px;
+  flex: 0 0 auto;
+  border: 2px solid #cfe0f8;
+  border-top-color: #1769e0;
+  border-radius: 50%;
+  animation: register-spin .8s linear infinite;
+}
+
+.loadingPulse {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #328ff0;
+  box-shadow: 0 0 0 0 rgb(50 143 240 / 35%);
+  animation: register-pulse 1.4s ease-out infinite;
+}
+
+.registerSuccessDialog {
+  max-width: 430px;
+}
+
+.successModalBody {
+  display: grid;
+  justify-items: center;
+  gap: 17px;
+  text-align: center;
+}
+
+.successModalIcon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border: 1px solid #b9e5cd;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #effaf3, #e0f6e9);
+  color: #18804a;
+  box-shadow: 0 9px 24px rgb(24 128 74 / 12%);
+}
+
+.successModalBody p {
+  margin: 0;
+  color: #586b82;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.successModalBody p strong {
+  color: #172b45;
+}
+
+.successModalBody .roleAccessNote {
+  max-width: 290px;
+  color: #8a5b12;
+  font-size: 12px;
+}
+
+.successModalLink {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 17px;
+  border: 1px solid #1769e0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #2879e8, #1760ce);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgb(23 105 224 / 20%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.successModalLink:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 11px 22px rgb(23 105 224 / 26%);
+}
+
+.successModalLink:focus-visible {
+  outline: 2px solid #1769e0;
+  outline-offset: 3px;
+}
+
+@keyframes register-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes register-pulse {
+  70% { box-shadow: 0 0 0 7px rgb(50 143 240 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(50 143 240 / 0%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingSpinner,
+  .loadingPulse {
+    animation: none;
+  }
+
+  .successModalLink {
+    transition: none;
+  }
+
+  .successModalLink:hover {
+    transform: none;
+  }
 }
 
 .registerError {

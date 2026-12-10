@@ -99,7 +99,7 @@ export function SiteHeader({
           onClick={closeMenu}
         >
           <Image
-            src="/bimbel.png"
+            src="/bimbel-1.png"
             alt="Logo Bimbel Mandiri Miss Yuni"
             fill
             sizes="(max-width: 700px) 162px, 190px"
