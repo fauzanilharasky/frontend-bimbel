@@ -28,16 +28,15 @@ import {
   DialogContent,
 } from "@/components/arc/dialog/dialog";
 import { Input } from "@/components/arc/input/input";
+import { SiteFooter } from "./site-footer";
 import {
   advantages,
-  EMAIL_DISPLAY,
   impactStats,
   locationDetails,
   programs,
   questions,
   schedules,
   testimonials,
-  WHATSAPP_DISPLAY,
   WHATSAPP_URL,
   type Program,
 } from "./landing-data";
@@ -46,7 +45,7 @@ import styles from "../../app/page.module.css";
 const navigation = [
   { label: "Beranda", href: "/#beranda" },
   { label: "Tentang", href: "/tentang" },
-  { label: "Blog", href: "#"},
+  { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/#faq" },
   { label: "Kontak", href: "/#kontak" },
 ];
@@ -81,7 +80,7 @@ export function SiteHeader({
   activePage = "home",
 }: {
   onRegister: () => void;
-  activePage?: "home" | "about";
+  activePage?: "home" | "about" | "blog";
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -115,7 +114,8 @@ export function SiteHeader({
           {navigation.map((item) => {
             const isActive =
               (activePage === "home" && item.href === "/#beranda") ||
-              (activePage === "about" && item.href === "/tentang");
+              (activePage === "about" && item.href === "/tentang") ||
+              (activePage === "blog" && item.href === "/blog");
 
             return (
               <Link
@@ -270,21 +270,14 @@ export function AboutProfile() {
     <section className={styles.aboutSection} id="tentang">
       <div className={styles.aboutVisual}>
         <div className={styles.aboutFrame}>
-          <div className={styles.aboutIllustration} aria-hidden="true">
-            <div className={styles.aboutWindow}><span /><span /><span /></div>
-            <div className={styles.aboutBooks}><i /><i /><i /></div>
-            <div className={styles.aboutDesk} />
-            <div className={styles.aboutPerson}>
-              <span className={styles.personHair} />
-              <span className={styles.personFace} />
-              <span className={styles.personBody} />
-              <span className={styles.personArm} />
-            </div>
-            <div className={styles.aboutStudent}>
-              <span className={styles.studentHead} />
-              <span className={styles.studentBody} />
-            </div>
-            <span className={styles.aboutPlant}><i /><i /><i /></span>
+          <div className={styles.aboutIllustration}>
+            <Image
+              src="/tentang/lokasi_bimbel.jpeg"
+              alt="Tampak depan lokasi Bimbel Mandiri Miss Yuni"
+              fill
+              sizes="(max-width: 640px) 90vw, (max-width: 850px) 50vw, 460px"
+              className={styles.aboutIllustrationPhoto}
+            />
           </div>
           <span className={styles.aboutSticker}><Star size={15} fill="currentColor" /> Belajar dengan hati</span>
         </div>
@@ -777,48 +770,6 @@ function FAQ({ onRegister }: { onRegister: () => void }) {
       </div>
       <Accordion items={questions} size="lg" defaultOpen={-1} />
     </section>
-  );
-}
-
-export function SiteFooter() {
-  return (
-    <footer className={styles.footer}>
-      <div className={styles.footerMain}>
-        <div className={styles.footerIdentity}>
-          <Link href="/#beranda" className={styles.footerBrand}>
-            <span className={styles.footerBrandMark}>
-              <BookOpen size={22} aria-hidden="true" />
-            </span>
-            <span>Bimbel Mandiri</span>
-          </Link>
-          <Link href="/admin/login" className={styles.footerOwnerLink}>
-            Miss Yuni <ArrowRight size={13} aria-hidden="true" />
-          </Link>
-        </div>
-        <p>Bimbingan belajar offline yang dekat, nyaman, dan mendukung proses belajar siswa.</p>
-        <WhatsAppLink className={styles.footerWhatsapp}>
-          <MessageCircle size={17} aria-hidden="true" />
-          WhatsApp: {WHATSAPP_DISPLAY}
-        </WhatsAppLink>
-      </div>
-      <div className={styles.footerLinks}>
-        <h2>Navigasi</h2>
-        {navigation.slice(0, 6).map((item) => (
-          <Link href={item.href} key={item.href}>{item.label}</Link>
-        ))}
-      </div>
-      <div className={styles.footerLinks}>
-        <h2>Hubungi kami</h2>
-        <span>Email: {EMAIL_DISPLAY}</span>
-        <span>Jadwal: <Link href="/#jadwal">08.00 - 21.00 WIB</Link></span>     
-        <span>Alamat: <Link href="/#kontak">Jl. Taman Raya Tahap 3 blok .HE No.23, RT.003/RW.024, Belian, Kec. Batam Kota, Kota Batam, Kepulauan Riau 29464</Link>
-        </span>
-      </div>
-      <div className={styles.footerBottom}>
-        <span>© Bimbel Mandiri Miss Yuni.</span>
-        <Link href="/#beranda">Kembali ke atas ↑</Link>
-      </div>
-    </footer>
   );
 }
 

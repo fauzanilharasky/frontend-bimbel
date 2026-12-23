@@ -13,9 +13,9 @@ import { Button } from "@/components/arc/button/button";
 import {
   AboutProfile,
   RegistrationDialog,
-  SiteFooter,
   SiteHeader,
 } from "./landing-page";
+import { SiteFooter } from "./site-footer";
 import { WHATSAPP_URL } from "./landing-data";
 import styles from "../../app/page.module.css";
 

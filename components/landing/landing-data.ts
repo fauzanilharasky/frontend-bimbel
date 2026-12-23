@@ -22,7 +22,7 @@ export const EMAIL_DISPLAY = "arthuryuni@gmail.com";
 export const impactStats = [
   { value: "50+", label: "Siswa dibimbing", icon: Users },
   { value: "2+", label: "Guru pendamping", icon: GraduationCap },
-  { value: "10+", label: "Tahun Pengalaman", icon: Clock3 },
+  { value: "10+", label: "Tahun pengalaman", icon: Clock3 },
 ];
 
 export type Program = {

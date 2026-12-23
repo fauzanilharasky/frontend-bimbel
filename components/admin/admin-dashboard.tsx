@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
+  ChartColumnIncreasing,
   BookOpen,
   CalendarDays,
   Check,
+  CheckCircle2,
   Clock3,
   GraduationCap,
   LayoutDashboard,
@@ -22,27 +25,30 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
 import {
+  Dialog,
+  DialogContent,
+} from "@/components/arc/dialog/dialog";
+import {
   adminApiRequest,
-  approvePendingRegistration,
-  getPendingRegistrations,
+  getDashboardAnalytics,
   ApiError,
   type AdminUser,
-  type PendingRegistration,
+  type DashboardAnalytics,
 } from "@/lib/admin-api";
+import { StudentManagement } from "./student-management";
 import styles from "./admin-dashboard.module.css";
 
 const navigation: { label: string; href: string; icon: LucideIcon }[] = [
-  { label: "Dashboard", href: "#overview", icon: LayoutDashboard },
-  { label: "Persetujuan akun", href: "#approvals", icon: Check },
-  { label: "Data siswa", href: "#students", icon: Users },
-  { label: "Program belajar", href: "#programs", icon: BookOpen },
-  { label: "Jadwal kelas", href: "#schedules", icon: CalendarDays },
-  { label: "Pengajar", href: "#teachers", icon: GraduationCap },
-  { label: "Pesan masuk", href: "#messages", icon: MessageSquareText },
+  { label: "Dashboard", href: "/admin/dashboard#overview", icon: LayoutDashboard },
+  { label: "Data siswa", href: "/admin/dashboard/students", icon: Users },
+  { label: "Program belajar", href: "/admin/dashboard#programs", icon: BookOpen },
+  { label: "Jadwal kelas", href: "/admin/dashboard#schedules", icon: CalendarDays },
+  { label: "Pengajar", href: "/admin/dashboard#teachers", icon: GraduationCap },
+  { label: "Pesan masuk", href: "/admin/dashboard#messages", icon: MessageSquareText },
 ];
 
 const metrics = [
-  { label: "Total siswa", value: "128", detail: "+12% dari bulan lalu", icon: Users, tone: "blue" },
+  { label: "Total siswa", value: "", detail: "Data dari database siswa", icon: Users, tone: "blue" },
   { label: "Program aktif", value: "6", detail: "Semua program berjalan", icon: BookOpen, tone: "violet" },
   { label: "Kelas hari ini", value: "8", detail: "3 kelas berikutnya", icon: CalendarDays, tone: "green" },
   { label: "Pesan baru", value: "5", detail: "Perlu ditindaklanjuti", icon: MessageSquareText, tone: "amber" },
@@ -54,34 +60,39 @@ const schedules = [
   { time: "15.00", student: "Nadia Zahra", program: "Matematika · Kelas 10 SMA", status: "Terjadwal", tone: "planned" },
 ];
 
-const recentStudents = [
-  { initials: "NA", name: "Nadia Azzahra", grade: "Kelas 4 SD", program: "Matematika" },
-  { initials: "FR", name: "Fajar Ramadhan", grade: "Kelas 7 SMP", program: "Bahasa Inggris" },
-  { initials: "DP", name: "Dinda Permata", grade: "Kelas 11 SMA", program: "Persiapan ujian" },
-];
-
 const messages = [
   { initials: "SW", name: "Siti Wulandari", text: "Ingin bertanya tentang jadwal kelas Matematika.", time: "10 menit lalu" },
   { initials: "BA", name: "Budi Ananda", text: "Apakah tersedia kelas untuk siswa kelas 6 SD?", time: "45 menit lalu" },
 ];
 
-export function AdminDashboard() {
+function formatAnalyticsMonth(month: string): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(`${month}-01T00:00:00Z`));
+}
+
+export function AdminDashboard({
+  page = "dashboard",
+}: {
+  page?: "dashboard" | "students";
+}) {
   const router = useRouter();
-  const [activeSection, setActiveSection] = useState("#overview");
+  const [activeSection, setActiveSection] = useState(
+    page === "students" ? "/admin/dashboard/students" : "/admin/dashboard#overview",
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [user, setUser] = useState<AdminUser | null>(null);
   const [authError, setAuthError] = useState("");
   const [authStatus, setAuthStatus] = useState<"checking" | "ready" | "error">("checking");
   const [logoutError, setLogoutError] = useState("");
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const [pendingRegistrations, setPendingRegistrations] = useState<
-    PendingRegistration[]
-  >([]);
-  const [pendingLoading, setPendingLoading] = useState(true);
-  const [pendingLoadError, setPendingLoadError] = useState("");
-  const [approvalError, setApprovalError] = useState("");
-  const [approvalNotice, setApprovalNotice] = useState("");
-  const [approvingUserId, setApprovingUserId] = useState<number | null>(null);
+  const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
+  const [logoutComplete, setLogoutComplete] = useState(false);
+  const [dashboardAnalytics, setDashboardAnalytics] =
+    useState<DashboardAnalytics | null>(null);
+  const [analyticsLoading, setAnalyticsLoading] = useState(true);
+  const [analyticsError, setAnalyticsError] = useState("");
   const [todayLabel, setTodayLabel] = useState("");
 
   useEffect(() => {
@@ -94,6 +105,34 @@ export function AdminDashboard() {
       }).format(new Date()),
     );
   }, []);
+
+  useEffect(() => {
+    function syncActiveNavigation() {
+      const currentUrl = new URL(window.location.href);
+      const currentItem = navigation.find((item) => {
+        const targetUrl = new URL(item.href, window.location.origin);
+        return (
+          targetUrl.pathname === currentUrl.pathname &&
+          targetUrl.hash === currentUrl.hash
+        );
+      });
+
+      setActiveSection(
+        currentItem?.href ??
+          (page === "students"
+            ? "/admin/dashboard/students"
+            : "/admin/dashboard#overview"),
+      );
+    }
+
+    syncActiveNavigation();
+    window.addEventListener("hashchange", syncActiveNavigation);
+    window.addEventListener("popstate", syncActiveNavigation);
+    return () => {
+      window.removeEventListener("hashchange", syncActiveNavigation);
+      window.removeEventListener("popstate", syncActiveNavigation);
+    };
+  }, [page]);
 
   useEffect(() => {
     let active = true;
@@ -123,62 +162,73 @@ export function AdminDashboard() {
   }, [router]);
 
   useEffect(() => {
-    if (authStatus !== "ready") return;
+    if (authStatus !== "ready" || page !== "dashboard") return;
     let active = true;
+    const controller = new AbortController();
+    setAnalyticsLoading(true);
+    setAnalyticsError("");
 
-    getPendingRegistrations()
-      .then((registrations) => {
-        if (active) setPendingRegistrations(registrations);
+    getDashboardAnalytics(controller.signal)
+      .then((analytics) => {
+        if (active) setDashboardAnalytics(analytics);
       })
       .catch((error: unknown) => {
-        if (!active) return;
-        setPendingLoadError(
+        if (!active || controller.signal.aborted) return;
+        setAnalyticsError(
           error instanceof Error
             ? error.message
-            : "Daftar akun pending tidak dapat dimuat.",
+            : "Statistik dashboard tidak dapat dimuat.",
         );
       })
       .finally(() => {
-        if (active) setPendingLoading(false);
+        if (active) setAnalyticsLoading(false);
       });
 
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [authStatus]);
+  }, [authStatus, page]);
+
+  useEffect(() => {
+    if (!logoutComplete) return;
+    const redirectTimer = window.setTimeout(() => {
+      window.location.replace("/admin/login");
+    }, 1400);
+
+    return () => window.clearTimeout(redirectTimer);
+  }, [logoutComplete]);
+
+  function openLogoutDialog() {
+    setLogoutError("");
+    setLogoutComplete(false);
+    setLogoutDialogOpen(true);
+  }
+
+  function handleLogoutDialogOpenChange(open: boolean) {
+    if (isLoggingOut && !open) return;
+    if (!open && logoutComplete) {
+      window.location.replace("/admin/login");
+      return;
+    }
+
+    setLogoutDialogOpen(open);
+    if (!open) setLogoutError("");
+  }
 
   async function logout() {
+    if (isLoggingOut) return;
     setIsLoggingOut(true);
     setLogoutError("");
     try {
       await adminApiRequest("/auth/logout", { method: "POST" });
-      router.replace("/admin/login");
+      setLogoutComplete(true);
     } catch (error) {
       setLogoutError(
         error instanceof Error ? error.message : "Tidak dapat keluar saat ini.",
       );
-      setIsLoggingOut(false);
-    }
-  }
-
-  async function approveRegistration(registration: PendingRegistration) {
-    setApprovingUserId(registration.id);
-    setApprovalError("");
-    setApprovalNotice("");
-    try {
-      await approvePendingRegistration(registration.id);
-      setPendingRegistrations((current) =>
-        current.filter((item) => item.id !== registration.id),
-      );
-      setApprovalNotice(
-        `Akun ${registration.email ?? registration.fullName ?? `#${registration.id}`} berhasil disetujui.`,
-      );
-    } catch (error) {
-      setApprovalError(
-        error instanceof Error ? error.message : "Akun tidak dapat disetujui.",
-      );
     } finally {
-      setApprovingUserId(null);
+      setIsLoggingOut(false);
     }
   }
 
@@ -195,7 +245,7 @@ export function AdminDashboard() {
     return (
       <main className={styles.authGate}>
         <div className={styles.authGateCard}>
-          <h1>Dashboard belum dapat dibuka</h1>
+          <h1>{page === "students" ? "Data siswa belum dapat dibuka" : "Dashboard belum dapat dibuka"}</h1>
           <p role="alert">{authError}</p>
           <button type="button" onClick={() => window.location.reload()}>
             Coba lagi
@@ -212,6 +262,19 @@ export function AdminDashboard() {
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+  const isAdmin = user.roleName.trim().toLowerCase() === "admin";
+  const maxStudentCount = Math.max(
+    ...(dashboardAnalytics?.studentGrowth.map((item) => item.total) ?? []),
+    1,
+  );
+  const maxVisitorCount = Math.max(
+    ...(dashboardAnalytics?.visitorGrowth.map((item) => item.visitors) ?? []),
+    1,
+  );
+  const currentMonthVisitors =
+    dashboardAnalytics?.visitorGrowth[
+      dashboardAnalytics.visitorGrowth.length - 1
+    ]?.visitors ?? 0;
 
   return (
     <div className={styles.shell}>
@@ -226,7 +289,15 @@ export function AdminDashboard() {
       <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ""}`}>
         <div className={styles.sidebarTop}>
           <Link href="/" className={styles.brand}>
-            <span className={styles.brandMark}><BookOpen size={21} aria-hidden="true" /></span>
+            <span className={styles.brandMark}>
+              <Image
+                src="/card/logo.svg"
+                alt=""
+                width={34}
+                height={34}
+                className={styles.brandLogo}
+              />
+            </span>
             <span>Bimbel Mandiri<small>{user.fullName}</small></span>
           </Link>
           <Button
@@ -246,7 +317,7 @@ export function AdminDashboard() {
           {navigation.map((item) => {
             const Icon = item.icon;
             return (
-              <a
+              <Link
                 href={item.href}
                 key={item.href}
                 className={styles.navLink}
@@ -255,11 +326,8 @@ export function AdminDashboard() {
               >
                 <Icon size={18} aria-hidden="true" />
                 <span>{item.label}</span>
-                {item.label === "Persetujuan akun" && pendingRegistrations.length > 0 ? (
-                  <span className={styles.navCount}>{pendingRegistrations.length}</span>
-                ) : null}
                 {item.label === "Pesan masuk" ? <span className={styles.navCount}>5</span> : null}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -275,8 +343,8 @@ export function AdminDashboard() {
               <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
           </div>
-          <button type="button" className={styles.logoutLink} onClick={logout} disabled={isLoggingOut}>
-            <LogOut size={17} aria-hidden="true" /> {isLoggingOut ? "Keluar..." : "Keluar"}
+          <button type="button" className={styles.logoutLink} onClick={openLogoutDialog}>
+            <LogOut size={19} aria-hidden="true" /> Keluar
           </button>
         </div>
       </aside>
@@ -294,13 +362,23 @@ export function AdminDashboard() {
           >
             <Menu size={18} aria-hidden="true" />
           </Button>
-          <div className={styles.breadcrumb}><span>Ruang pengelola</span><span>/</span><strong>Dashboard</strong></div>
+          <div className={styles.breadcrumb}><span>Ruang pengelola</span><span>/</span><strong>{page === "students" ? "Data Siswa" : "Dashboard"}</strong></div>
           <div className={styles.topbarActions}>
             <Link href="/" className={styles.publicSiteLink}>Lihat website <ArrowUpRight size={15} aria-hidden="true" /></Link>
           </div>
         </header>
 
         <div className={styles.content}>
+          {page === "students" ? (
+            <>
+              <StudentManagement isAdmin={isAdmin} />
+              <footer className={styles.pageFooter}>
+                <span>© Bimbel Mandiri Miss Yuni</span>
+                <span>Ruang Pengelola · Data Siswa</span>
+              </footer>
+            </>
+          ) : (
+            <>
           <section className={styles.welcome} id="overview">
             <div>
               <p className={styles.eyebrow}>{todayLabel}</p>
@@ -318,83 +396,134 @@ export function AdminDashboard() {
             </Button>
           </section>
 
-          <div className={styles.previewNotice} role="note">
-            <span className={styles.noticeIcon}><Check size={17} aria-hidden="true" /></span>
-            <p><strong>Sesi admin aktif.</strong> Ringkasan dashboard masih menggunakan data contoh.</p>
-            <span className={styles.previewTag}>DATA DEMO</span>
-          </div>
-          {logoutError ? <p className={styles.dashboardError} role="alert">{logoutError}</p> : null}
-
           <section className={styles.metrics} aria-label="Ringkasan bimbel">
             {metrics.map((metric) => {
               const Icon = metric.icon;
+              const isStudentTotal = metric.label === "Total siswa";
               return (
                 <article className={styles.metricCard} key={metric.label}>
                   <div className={`${styles.metricIcon} ${styles[metric.tone]}`}><Icon size={19} aria-hidden="true" /></div>
                   <p>{metric.label}</p>
-                  <div className={styles.metricValue}>{metric.value}<span><ArrowUpRight size={13} aria-hidden="true" /> Demo</span></div>
+                  <div className={styles.metricValue}>
+                    {isStudentTotal
+                      ? analyticsLoading
+                        ? "..."
+                        : dashboardAnalytics?.totalStudents.toLocaleString("id-ID") ?? "—"
+                      : metric.value}
+                    {!isStudentTotal ? (
+                      <span><ArrowUpRight size={13} aria-hidden="true" /> Demo</span>
+                    ) : null} <span className={styles.metricTone}><Check size={15} aria-hidden="true" /> Terkini</span>
+                  </div>
                   <small>{metric.detail}</small>
                 </article>
               );
             })}
           </section>
 
-          <section className={styles.panel} id="approvals">
-            <div className={styles.panelHeading}>
-              <div>
-                <h2>Persetujuan akun</h2>
-                <p>Akun admin dan guru baru menunggu pemeriksaan</p>
+          <section className={styles.analyticsGrid} id="statistics" aria-label="Statistik pertumbuhan">
+            <article className={styles.panel}>
+              <div className={styles.panelHeading}>
+                <div>
+                  <h2>Siswa baru per jenjang</h2>
+                  <p>Data siswa yang ditambahkan dalam 6 bulan terakhir</p>
+                </div>
+                <Users size={18} className={styles.headingIcon} aria-hidden="true" />
               </div>
-              <span className={styles.messageCount}>
-                {pendingRegistrations.length} pending
-              </span>
-            </div>
-            {approvalNotice ? (
-              <p className={styles.approvalNotice} role="status">{approvalNotice}</p>
-            ) : null}
-            {approvalError || pendingLoadError ? (
-              <p className={styles.dashboardError} role="alert">
-                {approvalError || pendingLoadError}
-              </p>
-            ) : null}
-            {pendingLoading ? (
-              <p className={styles.approvalEmpty} role="status">Memuat pendaftaran...</p>
-            ) : pendingRegistrations.length === 0 ? (
-              <p className={styles.approvalEmpty}>Tidak ada akun yang menunggu persetujuan.</p>
-            ) : (
-              <div className={styles.approvalList}>
-                {pendingRegistrations.map((registration) => (
-                  <article className={styles.approvalRow} key={registration.id}>
-                    <span className={styles.studentAvatar}>
-                      {(registration.fullName ?? registration.email ?? "?")
-                        .split(/\s+/)
-                        .slice(0, 2)
-                        .map((part) => part[0] ?? "")
-                        .join("")
-                        .toUpperCase()}
-                    </span>
-                    <span className={styles.approvalInfo}>
-                      <strong>{registration.fullName || "Nama belum tersedia"}</strong>
-                      <small>
-                        {registration.email || "Email tidak tersedia"} ·{" "}
-                        {registration.phone || "Nomor telepon tidak tersedia"} ·{" "}
-                        {registration.role.roleName}
-                      </small>
-                    </span>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="primary"
-                      disabled={approvingUserId !== null}
-                      loading={approvingUserId === registration.id}
-                      onClick={() => approveRegistration(registration)}
-                    >
-                      Setujui
-                    </Button>
-                  </article>
-                ))}
+              {analyticsError ? (
+                <p className={styles.dashboardError} role="alert">{analyticsError}</p>
+              ) : analyticsLoading ? (
+                <p className={styles.analyticsMessage} role="status">Memuat statistik siswa...</p>
+              ) : dashboardAnalytics ? (
+                <>
+                  <div className={styles.chartLegend} aria-label="Keterangan jenjang">
+                    <span><i className={styles.legendSd} /> SD</span>
+                    <span><i className={styles.legendSmp} /> SMP</span>
+                    <span><i className={styles.legendSma} /> SMA</span>
+                    <span><i className={styles.legendOther} /> Lainnya</span>
+                  </div>
+                  <div className={styles.chartBars}>
+                    {dashboardAnalytics.studentGrowth.map((month) => {
+                      const monthLabel = formatAnalyticsMonth(month.month);
+                      return (
+                        <div
+                          className={styles.chartColumn}
+                          key={month.month}
+                          role="img"
+                          aria-label={`${monthLabel}: total ${month.total}; SD ${month.sd}, SMP ${month.smp}, SMA ${month.sma}, lainnya ${month.other}`}
+                        >
+                          <span className={styles.chartValue}>{month.total}</span>
+                          <div className={styles.chartPlot} aria-hidden="true">
+                            <div
+                              className={styles.chartStack}
+                              style={{ height: `${(month.total / maxStudentCount) * 100}%` }}
+                            >
+                              {month.total > 0 ? (
+                                <>
+                                  <span className={styles.chartSd} style={{ height: `${(month.sd / month.total) * 100}%` }} />
+                                  <span className={styles.chartSmp} style={{ height: `${(month.smp / month.total) * 100}%` }} />
+                                  <span className={styles.chartSma} style={{ height: `${(month.sma / month.total) * 100}%` }} />
+                                  <span className={styles.chartOther} style={{ height: `${(month.other / month.total) * 100}%` }} />
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                          <span className={styles.chartMonth}>{monthLabel}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : null}
+            </article>
+
+            <article className={styles.panel}>
+              <div className={styles.panelHeading}>
+                <div>
+                  <h2>Pengunjung website</h2>
+                  <p>Browser unik yang mengunjungi website per bulan</p>
+                </div>
+                <ChartColumnIncreasing size={18} className={styles.headingIcon} aria-hidden="true" />
               </div>
-            )}
+              {analyticsError ? (
+                <p className={styles.dashboardError} role="alert">{analyticsError}</p>
+              ) : analyticsLoading ? (
+                <p className={styles.analyticsMessage} role="status">Memuat statistik pengunjung...</p>
+              ) : dashboardAnalytics ? (
+                <>
+                  <div className={styles.visitorSummary}>
+                    <strong>
+                      {currentMonthVisitors.toLocaleString("id-ID")}
+                    </strong>
+                    <span>pengunjung unik bulan ini</span>
+                  </div>
+                  <div className={`${styles.chartBars} ${styles.visitorChart}`}>
+                    {dashboardAnalytics.visitorGrowth.map((month) => {
+                      const monthLabel = formatAnalyticsMonth(month.month);
+                      return (
+                        <div
+                          className={styles.chartColumn}
+                          key={month.month}
+                          role="img"
+                          aria-label={`${monthLabel}: ${month.visitors} pengunjung unik`}
+                        >
+                          <span className={styles.chartValue}>{month.visitors}</span>
+                          <div className={styles.chartPlot} aria-hidden="true">
+                            <span
+                              className={styles.visitorBar}
+                              style={{ height: `${(month.visitors / maxVisitorCount) * 100}%` }}
+                            />
+                          </div>
+                          <span className={styles.chartMonth}>{monthLabel}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <p className={styles.analyticsNote}>
+                    Dihitung per browser menggunakan ID acak yang di-hash; tidak menyimpan nama atau alamat IP.
+                  </p>
+                </>
+              ) : null}
+            </article>
           </section>
 
           <div className={styles.primaryGrid}>
@@ -434,35 +563,17 @@ export function AdminDashboard() {
             </section>
           </div>
 
-          <div className={styles.secondaryGrid}>
-            <section className={styles.panel} id="students">
-              <div className={styles.panelHeading}>
-                <div><h2>Siswa terbaru</h2><p>Siswa yang baru terdaftar · data contoh</p></div>
-                <a href="#students" className={styles.panelLink}>Lihat semua <ArrowRight size={14} aria-hidden="true" /></a>
-              </div>
-              <div className={styles.studentList}>
-                {recentStudents.map((student) => (
-                  <article className={styles.studentRow} key={student.name}>
-                    <span className={styles.studentAvatar}>{student.initials}</span>
-                    <span className={styles.studentInfo}><strong>{student.name}</strong><small>{student.grade}</small></span>
-                    <span className={styles.studentProgram}>{student.program}</span>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            <section className={styles.panel} id="programs">
-              <div className={styles.panelHeading}>
-                <div><h2>Program belajar</h2><p>Program yang tersedia</p></div>
-                <BookOpen size={18} className={styles.headingIcon} aria-hidden="true" />
-              </div>
-              <div className={styles.programChips}>
-                <span>Matematika</span><span>Bahasa Inggris</span><span>Program SD</span>
-                <span>Program SMP</span><span>Program SMA</span><span>Persiapan ujian</span>
-              </div>
-              <a href="#programs" className={styles.messageAction}>Kelola program <ArrowRight size={14} aria-hidden="true" /></a>
-            </section>
-          </div>
+          <section className={styles.panel} id="programs">
+            <div className={styles.panelHeading}>
+              <div><h2>Program belajar</h2><p>Program yang tersedia</p></div>
+              <BookOpen size={18} className={styles.headingIcon} aria-hidden="true" />
+            </div>
+            <div className={styles.programChips}>
+              <span>Matematika</span><span>Bahasa Inggris</span><span>Program SD</span>
+              <span>Program SMP</span><span>Program SMA</span><span>Persiapan ujian</span>
+            </div>
+            <a href="#programs" className={styles.messageAction}>Kelola program <ArrowRight size={14} aria-hidden="true" /></a>
+          </section>
 
           <section className={styles.teacherPanel} id="teachers">
             <div className={styles.teacherIcon}><GraduationCap size={21} aria-hidden="true" /></div>
@@ -474,8 +585,76 @@ export function AdminDashboard() {
             <span>© Bimbel Mandiri Miss Yuni</span>
             <span>Dashboard Pengelola</span>
           </footer>
+            </>
+          )}
         </div>
       </main>
+      <Dialog
+        open={logoutDialogOpen}
+        onOpenChange={handleLogoutDialogOpenChange}
+      >
+        <DialogContent
+          title={
+            logoutComplete
+              ? "Berhasil keluar"
+              : isLoggingOut
+                ? "Sedang keluar..."
+                : "Keluar dari akun?"
+          }
+          description={
+            logoutComplete
+              ? "Sesi admin Anda sudah berakhir."
+              : isLoggingOut
+                ? "Mohon tunggu, sesi Anda sedang diakhiri."
+                : "Anda yakin ingin keluar dari dashboard?"
+          }
+          className={styles.logoutDialog}
+        >
+          <div className={styles.logoutDialogBody}>
+            {logoutComplete ? (
+              <>
+                <span className={styles.logoutSuccessIcon}>
+                  <CheckCircle2 size={30} aria-hidden="true" />
+                </span>
+                <p role="status">
+                  Anda berhasil keluar dari akun. Mengalihkan ke halaman login...
+                </p>
+              </>
+            ) : (
+              <>
+                {isLoggingOut ? (
+                  <p className={styles.logoutProgress} role="status">
+                    Mengamankan sesi dan mengeluarkan akun...
+                  </p>
+                ) : (
+                  <p>Anda perlu masuk kembali untuk mengakses dashboard.</p>
+                )}
+                {logoutError ? (
+                  <p className={styles.logoutError} role="alert">{logoutError}</p>
+                ) : null}
+                <div className={styles.logoutDialogActions}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={isLoggingOut}
+                    onClick={() => setLogoutDialogOpen(false)}
+                  >
+                    Batal
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="danger"
+                    loading={isLoggingOut}
+                    onClick={logout}
+                  >
+                    {isLoggingOut ? "Sedang keluar..." : "Ya, keluar"}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

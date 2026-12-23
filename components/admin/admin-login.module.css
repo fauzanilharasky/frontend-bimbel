@@ -14,23 +14,12 @@
   justify-content: space-between;
   overflow: hidden;
   padding: clamp(32px, 6vw, 82px);
+  border-top-right-radius: 24px;
+  border-bottom-right-radius: 24px;
   background:
-    radial-gradient(circle at 85% 13%, rgb(91 192 235 / 22%), transparent 25%),
-    linear-gradient(145deg, #102653, #174c8f 74%, #1769e0);
+    linear-gradient(145deg, rgb(16 38 83 / 58%), rgb(23 76 143 / 30%)),
+    url("/card/login.jpg") center / cover no-repeat;
   color: #fff;
-}
-
-.intro::after {
-  position: absolute;
-  right: -170px;
-  bottom: -240px;
-  width: 520px;
-  height: 520px;
-  border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 45px rgb(255 255 255 / 3%), 0 0 0 90px rgb(255 255 255 / 3%);
-  content: "";
-  pointer-events: none;
 }
 
 .brand,
@@ -55,7 +44,7 @@
   place-items: center;
   border: 1px solid rgb(255 255 255 / 32%);
   border-radius: 15px;
-  background: linear-gradient(135deg, #328ff0, #5bc0eb);
+  background: #fffffff5;
   color: #fff;
   box-shadow: 0 10px 24px rgb(4 21 50 / 20%);
 }
@@ -63,13 +52,13 @@
 .brand small {
   display: block;
   margin-top: 3px;
-  color: #c9e2ff;
+  color: #abcdf3;
   font-size: 12px;
   font-weight: 550;
 }
 
 .introCopy {
-  position: relative;
+  position: absolute;
   z-index: 1;
   max-width: 550px;
   margin: 70px 0;

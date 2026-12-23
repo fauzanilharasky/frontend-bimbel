@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BookOpen, LockKeyhole, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/arc/button/button";
@@ -45,7 +46,13 @@ export function AdminLoginForm() {
       <section className={styles.intro} aria-labelledby="admin-login-title">
         <Link href="/" className={styles.brand}>
           <span className={styles.brandMark}>
-            <BookOpen size={23} aria-hidden="true" />
+            <Image
+              src="/card/logo.svg"
+              alt=""
+              width={36}
+              height={36}
+              className={styles.footerBrandLogo}
+              />
           </span>
           <span>
             Bimbel Mandiri
@@ -53,8 +60,7 @@ export function AdminLoginForm() {
           </span>
         </Link>
         <div className={styles.introCopy}>
-          <span className={styles.kicker}>Ruang pengelola</span>
-          <h1 id="admin-login-title">Semua urusan bimbel, lebih terarah.</h1>
+            <h1 id="admin-login-title">Semua urusan bimbel, lebih terarah.</h1>
           <p>
             Pantau siswa, program belajar, jadwal, dan pesan dalam satu ruang
             kerja yang praktis.

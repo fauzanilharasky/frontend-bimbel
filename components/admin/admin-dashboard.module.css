@@ -60,7 +60,8 @@
   flex-direction: column;
   padding: 25px 16px 17px;
   border-right: 1px solid rgb(255 255 255 / 18%);
-  background: #147dee;
+  background: #0c6cd3;
+  border-radius: 0 0px 20px 0;
 }
 
 .sidebarTop {
@@ -83,12 +84,19 @@
 
 .brandMark {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border-radius: 12px;
-  background: rgb(255 255 255 / 18%);
+  background: #ffffffec;
   color: #fff;
+}
+
+.brandLogo {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: contain;
 }
 
 .brand small {
@@ -102,7 +110,7 @@
 
 .navCaption {
   margin: 38px 9px 11px;
-  color: #ffffffd7;
+  color: #ffffff;
   font-size: 9px;
   font-weight: 760;
   letter-spacing: .12em;
@@ -121,7 +129,7 @@
   padding: 0 11px;
   border: 1px solid transparent;
   border-radius: 11px;
-  color: rgb(255 255 255 / 88%);
+  color: rgba(255, 255, 255, 0.945);
   font-size: 12px;
   font-weight: 590;
   text-decoration: none;
@@ -130,7 +138,7 @@
 
 .navLink svg {
   flex: 0 0 auto;
-  color: rgb(255 255 255 / 78%);
+  color: rgb(255, 255, 255);
 }
 
 .navLink:hover {
@@ -194,8 +202,7 @@
 }
 
 .profileAvatar,
-.messageAvatar,
-.studentAvatar {
+.messageAvatar {
   display: grid;
   flex: 0 0 auto;
   place-items: center;
@@ -244,9 +251,9 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: rgb(255 255 255 / 88%);
+  color: rgb(255, 255, 255);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
@@ -261,6 +268,57 @@
 .logoutLink:hover {
   background: rgb(255 255 255 / 14%);
   color: #fff;
+}
+
+.logoutDialog {
+  width: min(calc(100vw - 32px), 440px);
+}
+
+.logoutDialogBody {
+  display: grid;
+  gap: 16px;
+}
+
+.logoutDialogBody > p {
+  margin: 0;
+  color: #61728a;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.logoutSuccessIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e9f8f0;
+  color: #23885b;
+}
+
+.logoutProgress {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+}
+
+.logoutError {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #f4c7c3;
+  border-radius: 10px;
+  background: #fff5f4;
+  color: #b42318;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.logoutDialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 2px;
 }
 
 .sidebar .closeSidebar {
@@ -366,8 +424,8 @@
 
 .eyebrow {
   margin: 0 0 8px;
-  color: #7d8da3;
-  font-size: 9px;
+  color: #2379f1;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: .12em;
 }
@@ -473,7 +531,7 @@
 
 .blue {
   background: #eaf2ff;
-  color: #1769e0;
+  color: #0663ee;
 }
 
 .violet {
@@ -493,9 +551,9 @@
 
 .metricCard > p {
   margin: 13px 0 5px;
-  color: #74839a;
-  font-size: 10px;
-  font-weight: 580;
+  color: #1b2f48;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .metricValue {
@@ -524,8 +582,156 @@
 .metricCard > small {
   display: block;
   margin-top: 6px;
+  color: #858a91;
+  font-size: 10px;
+}
+
+.analyticsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.analyticsGrid > .panel {
+  min-width: 0;
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 13px;
+  margin: 0 0 8px;
+  color: #61728a;
+  font-size: 9px;
+}
+
+.chartLegend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.chartLegend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+}
+
+.legendSd,
+.chartSd {
+  background: #3478e5;
+}
+
+.legendSmp,
+.chartSmp {
+  background: #7b61d1;
+}
+
+.legendSma,
+.chartSma {
+  background: #19a879;
+}
+
+.legendOther,
+.chartOther {
+  background: #a9b5c5;
+}
+
+.chartBars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 7px;
+  margin-top: 7px;
+}
+
+.chartColumn {
+  display: grid;
+  min-width: 0;
+  grid-template-rows: 16px 132px auto;
+  align-items: end;
+  text-align: center;
+}
+
+.chartValue {
+  color: #50627a;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.chartPlot {
+  display: flex;
+  height: 132px;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid #e8edf4;
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0,
+    transparent 31px,
+    #edf1f6 32px,
+    transparent 33px
+  );
+}
+
+.chartStack {
+  display: flex;
+  width: min(30px, 72%);
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 5px 5px 0 0;
+}
+
+.chartStack > span {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.chartMonth {
+  padding-top: 6px;
+  color: #7c8ba0;
+  font-size: 9px;
+}
+
+.visitorSummary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 5px;
+}
+
+.visitorSummary strong {
+  color: #1b2f48;
+  font-size: 24px;
+  font-weight: 760;
+  letter-spacing: -.04em;
+}
+
+.visitorSummary span {
+  color: #74839a;
+  font-size: 10px;
+}
+
+.visitorBar {
+  width: min(30px, 72%);
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #55a2f5, #1769e0);
+}
+
+.analyticsMessage {
+  margin: 22px 0;
+  color: #74839a;
+  font-size: 11px;
+}
+
+.analyticsNote {
+  margin: 11px 0 0;
   color: #8795a7;
   font-size: 9px;
+  line-height: 1.5;
 }
 
 .primaryGrid,
@@ -676,8 +882,7 @@
   border-top: 1px solid #eff2f6;
 }
 
-.messageAvatar,
-.studentAvatar {
+.messageAvatar {
   width: 32px;
   height: 32px;
   font-size: 9px;
@@ -726,56 +931,6 @@
 
 .studentList {
   display: grid;
-}
-
-.approvalList {
-  display: grid;
-}
-
-.approvalRow {
-  display: flex;
-  min-width: 0;
-  min-height: 62px;
-  align-items: center;
-  gap: 11px;
-  border-top: 1px solid #eff2f6;
-}
-
-.approvalInfo {
-  display: grid;
-  min-width: 0;
-  flex: 1;
-  gap: 4px;
-}
-
-.approvalInfo strong,
-.approvalInfo small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.approvalInfo strong {
-  color: #2a3e57;
-  font-size: 11px;
-}
-
-.approvalInfo small {
-  color: #74839a;
-  font-size: 9px;
-}
-
-.approvalEmpty {
-  margin: 0;
-  padding: 14px 0 2px;
-  color: #74839a;
-  font-size: 11px;
-}
-
-.approvalNotice {
-  margin: 0 0 10px;
-  color: #23885b;
-  font-size: 11px;
 }
 
 .studentRow {
@@ -859,9 +1014,9 @@
   justify-content: space-between;
   gap: 10px;
   padding: 13px 1px 0;
-  border-top: 1px solid #e7edf4;
+  border-top: 1px solid #dee3e9;
   color: #929fb0;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 .scrim {
@@ -875,7 +1030,8 @@
   }
 
   .primaryGrid,
-  .secondaryGrid {
+  .secondaryGrid,
+  .analyticsGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
